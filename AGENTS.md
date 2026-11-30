@@ -1,0 +1,8 @@
+# PhysioResearch contributor instructions
+
+1. Before implementation, read [project status](PROJECT_STATUS.md) and confirm the approved milestone. Application scaffolding requires explicit owner approval.
+2. Use fictional records for development and stakeholder testing. Use study-approved clinical wording, scoring, translations, and protocols when supplied. Keep identifiable patient information out of external AI services and development tools. Obtain explicit approval before incurring costs or provisioning paid resources.
+3. Use a feature-based Next.js modular monolith. Keep presentation, business logic, domain models, data access, and platform services separate. Introduce interfaces where a concrete dependency boundary justifies them. Keep clinical scoring independent of UI and storage. Follow SOLID, DRY, KISS, and YAGNI.
+4. Read the [PRD](docs/PRD.md) for requirements, [user flows](docs/USER_FLOWS.md) for journey changes, and [architecture](docs/ARCHITECTURE.md) and [ADRs](docs/adr/README.md) for platform, access, or data changes.
+5. Before each milestone, explain its objective, important decisions and trade-offs, and the files expected to change. Implement the approved scope, explain significant changes, run relevant checks, and report limitations and unresolved issues. Suggest a meaningful Git commit message.
+6. Keep the repository as the source of truth. Before closing a milestone, update affected documents, record verification, blockers, and the next step in [project status](PROJECT_STATUS.md), and capture engineering lessons in the [learning log](docs/LEARNING_LOG.md). Record durable decisions in ADRs and link superseding records.
