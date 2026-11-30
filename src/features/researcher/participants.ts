@@ -16,6 +16,8 @@ type Participant = {
 type ReviewParticipant = Participant & {
   mobile_e164: string | null;
   digital_consent_at: string | null;
+  researcher_id: string;
+  identity_verified_by: string | null;
   identity_verified_at: string | null;
   activated_at: string | null;
 };
@@ -39,7 +41,7 @@ export async function loadResearcherParticipants(supabase: UserClient, page: num
     counts: [
       { label: 'Total', count: total },
       ...dashboardStages.map(({ label }, index) => ({ label, count: stageCounts[index].count ?? 0 }))
-        .filter(entry => entry.label !== 'Consent recorded' || entry.count > 0),
+        .filter(({ label, count }) => label !== 'Consent recorded' || count > 0),
     ],
     pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
   };
@@ -47,7 +49,7 @@ export async function loadResearcherParticipants(supabase: UserClient, page: num
 
 export async function loadParticipantReview(supabase: UserClient, id: string) {
   const participant = await supabase.from('participants')
-    .select('id,subject_number,full_name,onboarding_stage,enrollment_date,mobile_e164,digital_consent_at,identity_verified_at,activated_at')
+    .select('id,subject_number,full_name,onboarding_stage,enrollment_date,mobile_e164,digital_consent_at,identity_verified_at,identity_verified_by,researcher_id,activated_at')
     .eq('id', id).maybeSingle<ReviewParticipant>();
   if (participant.error) return { status: 'error' } as const;
   if (!participant.data) return { status: 'missing' } as const;

@@ -6,7 +6,7 @@ test('combines both legacy pre-consent stages under Awaiting consent', () => {
   const waiting = dashboardStages.find(stage => stage.label === 'Awaiting consent');
   assert.deepEqual(waiting.stages, ['registered', 'awaiting_consent']);
   assert.equal(onboardingStages.registered.label, onboardingStages.awaiting_consent.label);
-  assert.equal(dashboardStages.some(stage => stage.label === 'Awaiting approval'), false);
+  assert.deepEqual(dashboardStages.find(stage => stage.label === 'Consent recorded').stages, ['awaiting_approval']);
 });
 
 test('validates participant IDs for researcher detail routes', () => {

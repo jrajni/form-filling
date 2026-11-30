@@ -32,4 +32,8 @@ The [frozen MVP scope](../FUNCTIONAL_REQUIREMENTS.md) narrows ADR 0009 to one En
 
 ### Phone authentication and controlled enrollment
 
-The [authentication requirements](../PRD.md#authentication-and-activation) refine ADR 0007. Use Supabase phone/password sign-in and researcher-controlled enrollment to support mobile access within the zero messaging budget. Keep identity verification manual and roles in database-managed profiles. This approach requires an assisted recovery process and researcher MFA before clinical use.
+The [authentication requirements](../PRD.md#authentication-and-activation) refine ADR 0007. Use Supabase phone/password sign-in and researcher-controlled enrollment to support mobile access within the zero messaging budget. Keep roles in database-managed profiles and retain the assigned researcher’s manual identity verification capability. This approach requires an assisted recovery process and researcher MFA before clinical use.
+
+### 2026-11-30 — Synthetic demonstration enrollment
+
+For the synthetic demonstration, consent activates the patient’s linked enrollment automatically. This supersedes the separate researcher activation step for the demonstration. The database requires the patient’s attributed acceptance against versioned consent and records activation in the same transaction. Researcher identity verification and its audit history remain available. Institutional approval of this enrollment workflow remains required for clinical use.

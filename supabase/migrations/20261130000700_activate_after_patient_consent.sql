@@ -55,7 +55,46 @@ where p.status = 'pending' and exists (
     and d.decision = 'accepted' and d.recorded_at = p.digital_consent_at
 );
 
-revoke execute on function public.review_assigned_participant(uuid, text) from authenticated;
-revoke execute on function public.patient_pending_onboarding(boolean) from authenticated;
+-- Keep the original enrollment lock and allow exact acceptance retries after activation.
+create or replace function public.submit_my_consent(target_document uuid, consent_decision text)
+returns text language plpgsql security definer set search_path = ''
+as $$
+declare
+  patient uuid := auth.uid();
+  enrollment public.participants%rowtype;
+  accepted_at timestamptz;
+begin
+  if consent_decision is null or consent_decision not in ('accepted', 'declined') then return 'unavailable'; end if;
+  select p.* into enrollment from public.participants p
+  join public.profiles pr on pr.id = p.patient_profile_id and pr.role = 'patient'
+  where p.patient_profile_id = patient and p.status in ('pending', 'active')
+  for update of p;
+  if not found then return 'unavailable'; end if;
+
+  if enrollment.digital_consent_at is not null then
+    if consent_decision = 'accepted' and exists (
+      select 1 from public.participant_consent_decisions a
+      where a.participant_id = enrollment.id and a.document_id = target_document
+        and a.actor_id = patient and a.decision = 'accepted' and a.recorded_at = enrollment.digital_consent_at
+    ) then return 'accepted'; end if;
+    return 'unavailable';
+  end if;
+
+  if enrollment.status <> 'pending' then return 'unavailable'; end if;
+
+  perform 1 from public.consent_documents where id = target_document and is_current for share;
+  if not found then return 'unavailable'; end if;
+
+  insert into public.participant_consent_decisions (participant_id, document_id, actor_id, decision)
+  values (enrollment.id, target_document, patient, consent_decision)
+  on conflict (participant_id, document_id, decision) do nothing
+  returning recorded_at into accepted_at;
+
+  if consent_decision = 'accepted' then
+    update public.participants set digital_consent_at = accepted_at where id = enrollment.id;
+  end if;
+  return consent_decision;
+end;
+$$;
 
 commit;

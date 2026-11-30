@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { resolveWorkspace } from '@/features/auth/access';
 import { isParticipantId, onboardingStages } from '@/features/researcher/onboarding-stage';
 import { loadParticipantReview } from '@/features/researcher/participants';
+import { ReviewControls } from '@/features/researcher/review-controls';
 import { ParticipantResearch } from '@/features/research/participant-research';
 import { readSupabaseConfig } from '@/lib/supabase/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -44,9 +45,16 @@ export default async function ParticipantReviewPage({ params, searchParams }: {
             <Text>Invitation redeemed: {recordedAt(review.redeemedAt)}</Text>
             <Text>Digital consent: {recordedAt(review.participant.digital_consent_at)}</Text>
             {review.participant.identity_verified_at && (
-              <Text>Previous identity verification: {recordedAt(review.participant.identity_verified_at)}</Text>
+              <Text>Identity verification: {recordedAt(review.participant.identity_verified_at)}</Text>
             )}
             <Text>Activation: {recordedAt(review.participant.activated_at)}</Text>
+            {['registered', 'awaiting_consent', 'awaiting_approval'].includes(review.participant.onboarding_stage) && (
+              <ReviewControls
+                id={id}
+                verified={Boolean(review.participant.identity_verified_at)
+                  && review.participant.identity_verified_by === review.participant.researcher_id}
+              />
+            )}
           </Stack>
         </Paper>
       )}

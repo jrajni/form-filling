@@ -7,11 +7,8 @@ import { addPatient, type AddPatientState } from './actions';
 
 function RegistrationLink({ invitation }: { invitation: Extract<AddPatientState, { status: 'success' }> }) {
   const [feedback, setFeedback] = useState('');
-  const registrationUrl = typeof window === 'undefined'
-    ? null
-    : new URL(invitation.registrationPath, window.location.origin);
-  const url = registrationUrl?.href ?? invitation.registrationPath;
-  const localOnly = registrationUrl && ['localhost', '127.0.0.1', '[::1]'].includes(registrationUrl.hostname);
+  const url = invitation.registrationUrl;
+  const localOnly = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname);
 
   async function copyLink() {
     try {

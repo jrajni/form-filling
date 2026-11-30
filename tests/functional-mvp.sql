@@ -47,9 +47,10 @@ declare
   assessment uuid;
   questionnaire uuid;
 begin
-  if public.review_assigned_participant(participant, 'activate') <> 'verification_required'
+  if (select status from public.participants where id = participant) = 'pending' and (
+    public.review_assigned_participant(participant, 'activate') <> 'verification_required'
     or public.review_assigned_participant(participant, 'verify_identity') <> 'verified'
-    or public.review_assigned_participant(participant, 'activate') <> 'activated'
+    or public.review_assigned_participant(participant, 'activate') <> 'activated')
   then raise exception 'Consent and activation workflow failed'; end if;
   perform public.record_research_date(participant, 'assessment', 'baseline', current_date - 1);
   perform public.record_research_date(participant, 'treatment', '1', current_date - 1);

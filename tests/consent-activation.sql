@@ -40,8 +40,22 @@ begin
   ) then raise exception 'Consent did not open immediate audited diary access'; end if;
   if (select accepted_at from public.read_my_consent_document()) is null
   then raise exception 'Accepted copy unavailable'; end if;
-  if has_function_privilege('authenticated', 'public.review_assigned_participant(uuid,text)', 'EXECUTE')
-  then raise exception 'Retired review operation still callable'; end if;
+  if public.submit_my_consent(document, 'accepted') <> 'accepted'
+    or public.submit_my_consent(document, 'declined') <> 'unavailable'
+    or public.submit_my_consent(gen_random_uuid(), 'accepted') <> 'unavailable'
+  then raise exception 'Consent replay handling failed'; end if;
+  if public.review_assigned_participant('44444444-cccc-4444-8444-444444444444', 'verify_identity') <> 'unavailable'
+    or has_table_privilege('authenticated', 'public.participants', 'UPDATE')
+  then raise exception 'Patient was granted enrollment review or update rights'; end if;
+
+end;
+$$;
+reset role;
+do $$
+begin
+  if (select count(*) from public.participant_consent_decisions
+      where participant_id = '44444444-cccc-4444-8444-444444444444' and decision = 'accepted') <> 1
+  then raise exception 'Duplicate consent record'; end if;
 end;
 $$;
 rollback;

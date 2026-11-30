@@ -52,3 +52,11 @@
 - Consent, identity verification, and activation are separate events. The accepted consent record points to an immutable document version.
 - Episode IDs identify diary entries. Batch IDs prevent retry duplicates without restricting how many episodes a patient can record on one date.
 - The workbook keeps raw answers and derived summaries separate. The database rechecks the researcher’s assigned active cohort before issuing the download.
+
+## 2026-11-30 — Stabilizing enrollment against the deployed schema
+
+Compare migration history and database function permissions before changing an enrollment flow. The deployed schema treats consent, identity verification and activation as separate events. UI redirects follow those events, and the database enforces ownership and activation prerequisites. Build hosted invitation links from the configured server origin so a request host cannot select the destination.
+
+## 2026-11-30 — Consent retries after automatic activation
+
+A retry can arrive after the first request commits and changes enrollment from pending to active. The consent RPC keeps its row lock and accepts a retry only when the authenticated patient, document and recorded acceptance match. The unique decision key and stored timestamps preserve a single audit event.
