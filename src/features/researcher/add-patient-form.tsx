@@ -26,7 +26,7 @@ function RegistrationLink({ invitation }: { invitation: Extract<AddPatientState,
         <Text size="sm">
           Expires {new Intl.DateTimeFormat('en-IN', {
             dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata',
-          }).format(new Date(invitation.expiresAt))} IST. Patient registration is pending implementation.
+          }).format(new Date(invitation.expiresAt))} IST. Share this link privately with the intended patient.
         </Text>
         <TextInput label="Registration link" readOnly value={url} onFocus={event => event.currentTarget.select()} />
         <Group>

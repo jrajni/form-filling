@@ -8,4 +8,6 @@ next-env.d.ts
 .DS_Store
 
 !.env.example
+.env.local
+.env.example
 /supabase/.temp/

@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { readSupabaseConfig } from '@/lib/supabase/env';
 
-type Workspace = '/patient' | '/researcher';
+type Workspace = '/patient' | '/patient/pending' | '/researcher';
 type UserClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
 export async function resolveWorkspace(supabase: UserClient): Promise<Workspace | null> {
@@ -29,7 +29,11 @@ export async function resolveWorkspace(supabase: UserClient): Promise<Workspace 
     .eq('status', 'active')
     .maybeSingle();
 
-  return participant && !participantError ? '/patient' : null;
+  if (participantError) return null;
+  if (participant) return '/patient';
+
+  const { data: pending, error: pendingError } = await supabase.rpc('has_pending_patient_onboarding');
+  return !pendingError && pending === true ? '/patient/pending' : null;
 }
 
 export async function getWorkspace() {
