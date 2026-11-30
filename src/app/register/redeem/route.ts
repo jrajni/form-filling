@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
       const { error: loginError } = await supabase.auth.signInWithPassword({
         phone: invitation.mobile, password: input.password,
       });
-      return reply({ next: loginError ? '/login' : '/patient/consent' });
+      return reply({ next: loginError ? '/login' : '/patient/diary/new' });
     } catch {
       return reply({ next: '/login' });
     }

@@ -22,6 +22,6 @@ export async function submitConsent(_previous: string | null, form: FormData): P
   revalidatePath('/patient/consent');
   revalidatePath('/patient/pending');
   revalidatePath('/researcher');
-  if (data === 'accepted') redirect('/patient/diary');
+  if (data === 'accepted') redirect('/patient/diary/new');
   return 'Decline recorded. You can return to this page if you change your mind.';
 }

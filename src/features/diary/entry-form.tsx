@@ -83,7 +83,7 @@ function EpisodeFields({ id, number, date, today, now, remove }: {
   );
 }
 
-export function DiaryEntryForm({ initialTime, requestId }: { initialTime: string; requestId: string }) {
+export function DiaryEntryForm({ initialTime, requestId, canSave }: { initialTime: string; requestId: string; canSave: boolean }) {
   const [now, setNow] = useState(() => new Date(initialTime));
   const [date, setDate] = useState(() => indiaDate(new Date(initialTime)));
   const today = indiaDate(now);
@@ -95,7 +95,7 @@ export function DiaryEntryForm({ initialTime, requestId }: { initialTime: string
   return (
     <form method="post" onFocus={refreshClock} onChange={refreshClock} onSubmit={event => {
       event.preventDefault();
-      if (pending) return;
+      if (!canSave || pending) return;
       const input = new FormData(event.currentTarget);
       startTransition(() => dispatch(input));
     }}>
@@ -108,8 +108,16 @@ export function DiaryEntryForm({ initialTime, requestId }: { initialTime: string
         <Group>
           <Button type="button" variant="outline" disabled={pending || episodes.length >= maxEpisodes}
             onClick={() => setEpisodes([...episodes, nextEpisode.current++])}>Add another headache</Button>
-          <Button type="submit" loading={pending}>Save headaches</Button>
+          {canSave && <Button type="submit" loading={pending}>Save headaches</Button>}
         </Group>
+        {!canSave && (
+          <Alert>
+            <Stack gap="xs">
+              <Text size="sm">You can try the form now. Complete consent before entering anything you want to save.</Text>
+              <Button component="a" href="/patient/consent" variant="outline" w="fit-content">Open consent to enable saving</Button>
+            </Stack>
+          </Alert>
+        )}
       </Stack>
     </form>
   );

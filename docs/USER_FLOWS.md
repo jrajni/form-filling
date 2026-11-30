@@ -2,7 +2,7 @@
 
 ## Patient
 
-1. After registration and consent, sign in with the 10 digits of an Indian mobile number and password. Handle expired sessions and denied access.
+1. After registration, sign in with the 10 digits of an Indian mobile number and password. Open Add headache directly. Complete consent before saving.
 2. Open the headache diary whenever an episode occurs. Enter the source-approved fields and submit. Allow multiple distinct episodes on one day.
 3. View entry history and open an entry’s details. Preserve current input after a failed submission and show confirmation after persistence.
 
