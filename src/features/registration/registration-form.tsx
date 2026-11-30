@@ -68,7 +68,7 @@ export function RegistrationForm() {
     setError('');
     try {
       const reply = await sendRegistration(request);
-      if (reply.next === '/login' || reply.next === '/patient/pending') {
+      if (reply.next === '/login' || reply.next === '/patient/consent') {
         token.current = null;
         form.reset();
         window.location.replace(reply.next);

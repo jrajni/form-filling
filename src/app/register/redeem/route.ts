@@ -38,8 +38,11 @@ async function readJson(request: NextRequest): Promise<unknown> {
 }
 
 export async function POST(request: NextRequest) {
-  if (request.headers.get('origin') !== request.nextUrl.origin ||
-      request.headers.get('content-type')?.split(';')[0] !== 'application/json') {
+  const host = request.headers.get('host');
+  const origin = request.headers.get('origin');
+  const isLocal = !!host && /^(localhost|127[.]0[.]0[.]1|\[::1\])(:[0-9]+)?$/.test(host);
+  const sameOrigin = !!host && (origin === `https://${host}` || (isLocal && origin === `http://${host}`));
+  if (!sameOrigin || request.headers.get('content-type')?.split(';')[0] !== 'application/json') {
     return reply({ error: 'Invalid registration request.' }, 403);
   }
   const input = parseRegistrationRequest(await readJson(request));
@@ -89,7 +92,7 @@ export async function POST(request: NextRequest) {
       const { error: loginError } = await supabase.auth.signInWithPassword({
         phone: invitation.mobile, password: input.password,
       });
-      return reply({ next: loginError ? '/login' : '/patient/pending' });
+      return reply({ next: loginError ? '/login' : '/patient/consent' });
     } catch {
       return reply({ next: '/login' });
     }

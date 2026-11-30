@@ -7,9 +7,11 @@ import { addPatient, type AddPatientState } from './actions';
 
 function RegistrationLink({ invitation }: { invitation: Extract<AddPatientState, { status: 'success' }> }) {
   const [feedback, setFeedback] = useState('');
-  const url = typeof window === 'undefined'
-    ? invitation.registrationPath
-    : new URL(invitation.registrationPath, window.location.origin).href;
+  const registrationUrl = typeof window === 'undefined'
+    ? null
+    : new URL(invitation.registrationPath, window.location.origin);
+  const url = registrationUrl?.href ?? invitation.registrationPath;
+  const localOnly = registrationUrl && ['localhost', '127.0.0.1', '[::1]'].includes(registrationUrl.hostname);
 
   async function copyLink() {
     try {
@@ -28,6 +30,9 @@ function RegistrationLink({ invitation }: { invitation: Extract<AddPatientState,
             dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata',
           }).format(new Date(invitation.expiresAt))} IST. Share this link privately with the intended patient.
         </Text>
+        {localOnly && (
+          <Text size="sm">This localhost link only opens on the device running PhysioResearch. Use an HTTPS deployment to share an invitation with another device.</Text>
+        )}
         <TextInput label="Registration link" readOnly value={url} onFocus={event => event.currentTarget.select()} />
         <Group>
           <Button size="xs" onClick={copyLink}>Copy link</Button>

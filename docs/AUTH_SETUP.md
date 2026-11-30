@@ -42,7 +42,7 @@ Existing synthetic international accounts can still be provisioned through the d
    // Use data.user.id in the trusted provisioning SQL below.
    ```
 
-2. In the development SQL Editor, provision the roles and enrollment. Use the already provisioned researcher ID and replace the patient ID and subject number placeholders. For an existing pending participant, link their Auth profile and activate that row after verification instead of inserting another enrollment.
+2. In the development SQL Editor, provision the roles and enrollment. Use the already provisioned researcher ID and replace the patient ID and subject number placeholders. For an existing pending participant, link their Auth profile to that row instead of inserting another enrollment. Keep it pending until the onboarding requirements are met.
 
    ```sql
    begin;
@@ -50,21 +50,36 @@ Existing synthetic international accounts can still be provisioned through the d
      ('<patient-auth-user-id>', 'patient');
 
    insert into public.participants
-     (subject_number, patient_profile_id, enrollment_date, researcher_id, status, identity_verified_at)
+     (subject_number, patient_profile_id, enrollment_date, researcher_id, status)
    values
      ('SYNTHETIC-001', '<patient-auth-user-id>', current_date,
-      '<researcher-auth-user-id>', 'active', now());
+      '<researcher-auth-user-id>', 'pending');
    commit;
    ```
 
-3. Use separate browser sessions to verify sign-in, refresh and sign-out. Check that unauthenticated requests redirect to login, roles land in the correct workspace, withdrawn or pending patients cannot enter, patients cannot read another patient's enrollment, researchers cannot read unassigned enrollments, and authenticated users cannot modify roles or read invite rows. Run access checks with user sessions because the SQL Editor is privileged.
+3. Use separate browser sessions to verify sign-in, refresh and sign-out. Check that unauthenticated requests redirect to login, roles land in the correct workspace, withdrawn patients are denied and pending patients can enter only onboarding, patients cannot read another patient's enrollment, researchers cannot read unassigned enrollments, and authenticated users cannot modify roles or read invite rows. Run access checks with user sessions because the SQL Editor is privileged.
 
 ## Invitation lifecycle
 
-The researcher dashboard creates a pending participant and a 48-hour invitation in one transaction. The database assigns a unique subject number and rejects a repeated mobile number for that researcher. The invite stores the SHA-256 digest of a 32-byte random token and the intended E.164 phone. The dashboard displays the link for manual copying once. The raw token is in the URL fragment and should stay out of telemetry and logs. Patient registration and redemption will reuse the India-only field and compare the normalized mobile number with the invitation identity.
+The researcher dashboard creates a pending participant and a 48-hour invitation in one transaction. The database assigns a unique subject number and rejects a repeated mobile number for that researcher. The invite stores the SHA-256 digest of a 32-byte random token and the intended E.164 phone. The dashboard displays the link for manual copying once. The raw token is in the URL fragment and should stay out of telemetry and logs. Redemption uses the assigned E.164 mobile number directly and displays only its last four digits.
 
-After approval, apply the [researcher issuance migration](../supabase/migrations/20261130000100_researcher_patient_invites.sql). Sign in with a synthetic researcher account and add a synthetic patient. Verify the pending count, assigned list, duplicate error, and link copying. The link cannot be redeemed until the patient registration route is implemented. Existing participant names and phone numbers are left unset where the database has no source values.
+After approval, apply the [researcher issuance migration](../supabase/migrations/20261130000100_researcher_patient_invites.sql). Sign in with a synthetic researcher account and add a synthetic patient. Verify the pending count, assigned list, duplicate error, and link copying. Existing participant names and phone numbers are left unset where the database has no source values.
 
-A future redemption operation must match the token digest and intended identity, reject expired, revoked, or redeemed rows, and claim a single invite atomically with a guarded update using `revoked_at is null and redeemed_at is null and expires_at > clock_timestamp()`. It must handle Auth provisioning failures without granting access or reusing a consumed invitation. Activation is a separate researcher verification step. The schema blocks changes to invitation identity and reopening terminal rows. The redemption endpoint is deferred.
+### Verify patient redemption
+
+1. After approval, apply the [patient redemption migration](../supabase/migrations/20261130000200_patient_invitation_redemption.sql). Set the existing server-only `SUPABASE_SECRET_KEY` locally and restart the app.
+2. From a researcher session, create a synthetic patient and copy the invitation. For a localhost link, use a private browser window on the device running the app. To invite a different device, generate the link from the app's HTTPS deployment. The fragment should disappear after loading. Confirm only the masked assigned mobile is shown and create a password.
+3. Confirm the new account lands on the consent screen. If automatic sign-in is unavailable, sign in with the assigned mobile and new password. Verify `/patient` redirects back to onboarding. Before acceptance, the researcher sees the enrollment awaiting consent.
+4. Reopen the original link and confirm that it is unavailable. Test revoked and expired fixtures and submit the same fresh synthetic link in two windows. Verify one Auth user and one linked participant. Use HTTPS and verify the same-origin POST on the deployment host.
+
+The server checks the token digest, expiry, revocation, and consumption before claiming the invitation. The trusted service provisions the assigned phone without SMS and completes the profile, enrollment link, and invitation in one database transaction. Uncertain Auth or completion failures keep the claim locked. An operator should reconcile the invitation claim, Auth user's server-managed claim metadata, and participant profile in the development dashboard before any cleanup. Do not release a claim while its Auth result is unknown.
+
+The database shares a fixed-window limit across instances at 120 attempts per minute globally and 10 per valid invitation. It does not trust forwarded client IPs. The shared ceiling can temporarily block legitimate requests during heavy traffic. Legacy active rows remain readable. New or updated active rows must satisfy the current consent and audit constraints.
 
 Researcher-assisted password recovery and researcher MFA are required before clinical use.
+
+## Verify the expanded MVP
+
+After approval, apply the [direct-to-diary migration](../supabase/migrations/20261130000700_activate_after_patient_consent.sql). Redeem a fresh synthetic invitation. Confirm the consent form opens automatically, accept, and confirm the diary opens immediately. Verify that a separate synthetic patient who declines stays pending, then revisit the accepted copy from the first account. Submit three synthetic same-day headaches with two medication records for one episode. Refresh the researcher detail page to check the episode and distinct-day totals and download the workbook. Confirm a withdrawn synthetic enrollment is excluded.
+
+Validate on Android Chrome and iPhone Safari over HTTPS. See [functional requirements](FUNCTIONAL_REQUIREMENTS.md) for instrument permissions and clinical decisions.

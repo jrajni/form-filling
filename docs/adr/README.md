@@ -28,7 +28,7 @@ Supersedes [0005](0005-expo-first.md) and [0008](0008-notification-channels.md).
 
 ### 2026-11-28 — Frozen demonstration scope
 
-The [frozen MVP scope](../PRD.md#frozen-mvp) narrows ADR 0009 to one English-language, episode-diary study with one researcher account. The App Router shell uses Mantine. React Hook Form and Zod belong to the diary implementation milestone. The [research content and Excel decision](0006-versioning-and-excel.md) continues to guide Excel exports, with remaining instruments deferred.
+The [frozen MVP scope](../FUNCTIONAL_REQUIREMENTS.md) narrows ADR 0009 to one English-language, episode-diary study with one researcher account. The App Router shell uses Mantine. React Hook Form and Zod belong to the diary implementation milestone. The [research content and Excel decision](0006-versioning-and-excel.md) continues to guide Excel exports, with remaining instruments deferred.
 
 ### Phone authentication and controlled enrollment
 

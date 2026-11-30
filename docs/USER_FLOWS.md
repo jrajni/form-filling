@@ -8,7 +8,7 @@
 
 ## Researcher
 
-1. Sign in with a manually provisioned researcher account using the same India-only phone field. Issue and manually share an individual invitation, then verify the patient's identity before activation. The dashboard lists assigned participants and their status counts. Invitation redemption and activation are planned.
+1. Sign in with the researcher’s Indian mobile number. Add a patient and manually share the invite. The dashboard shows the enrollment moving from invited to awaiting consent to active.
 2. Open the patient list, select a patient, and review their headache records and summaries.
 3. Use the approved digital consent, researcher-completed questionnaire, assessment, and treatment workflows once confirmed and implemented.
 4. Review the export scope and download the pseudonymized Excel workbook. The authorized path records export scope and actor.

@@ -22,6 +22,10 @@ body {
   padding-block: 0.75rem;
 }
 
+.header-content form {
+  margin-inline-start: auto;
+}
+
 .header-content a {
   color: #174c41;
   padding-block: 0.55rem;

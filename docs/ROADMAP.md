@@ -9,4 +9,4 @@ The functional demonstration target is December 1, 2026. Use synthetic data. Fol
 | 3. Episode diary | Map the research PDF, then implement episode entry, history, and details. | Approved fields round-trip and multiple same-day episodes remain distinct. |
 | 4. Researcher workflows and demonstration | Implement invite issuance and redemption, list accounts, review records and summaries, and export Excel. Verify target devices. | End-to-end synthetic workflow runs, export matches its scope, and installation is checked on Android and iOS. |
 
-Real-data readiness requires the [clinical and institutional decisions](PRD.md#decisions-requiring-validation).
+Real-data readiness requires the [clinical and institutional decisions](FUNCTIONAL_REQUIREMENTS.md#remaining-clinical-decisions-and-readiness).

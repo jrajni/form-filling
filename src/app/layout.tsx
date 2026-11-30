@@ -3,7 +3,7 @@ import './globals.css';
 
 import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from '@mantine/core';
 import type { Metadata, Viewport } from 'next';
-import Link from 'next/link';
+import { SiteHeader } from './site-header';
 import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
@@ -21,11 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <MantineProvider forceColorScheme="light">
           <a className="skip-link" href="#main">Skip to content</a>
-          <header className="site-header">
-            <div className="frame header-content">
-              <Link className="brand" href="/">PhysioResearch</Link>
-            </div>
-          </header>
+          <SiteHeader />
           <main className="frame main-content" id="main">{children}</main>
         </MantineProvider>
       </body>

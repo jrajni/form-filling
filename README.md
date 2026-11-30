@@ -13,7 +13,7 @@ The December 1, 2026 demonstration targets a functional MVP with persistent subm
 | Document | Use |
 | --- | --- |
 | [Project status](PROJECT_STATUS.md) | Current stage, approval gate, and blockers |
-| [Product requirements](docs/PRD.md) | Scope, acceptance criteria, and study decisions |
+| [Functional requirements](docs/FUNCTIONAL_REQUIREMENTS.md) | Source PDF mapping, requirements, validation, and open decisions |
 | [Architecture](docs/ARCHITECTURE.md) | Proposed system, data boundaries, and security |
 | [User flows](docs/USER_FLOWS.md) | Participant and researcher journeys |
 | [Roadmap](docs/ROADMAP.md) | Implementation order and milestone checks |

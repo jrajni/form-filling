@@ -36,3 +36,19 @@
 
 - Database sequences allocate subject numbers safely across concurrent requests. A unique constraint handles duplicate mobile enrollment, and one transaction keeps the pending participant and its invitation together.
 - The dashboard reads through the signed-in client's RLS permissions. Invitation issuance uses a narrow database function because the related writes must commit together and invitation rows stay private.
+
+## Patient invitation redemption
+
+- A database claim prevents concurrent account provisioning. Supabase Auth and PostgreSQL use separate transactions, so an uncertain Auth result leaves the claim locked for review instead of allowing a retry to create a second account.
+- A successfully claimed invitation creates an account with pending enrollment. Account creation, consent, and identity verification are distinct events.
+
+## Participant onboarding and approval
+
+- Enrollment status answers whether a patient can participate. Onboarding stage answers what needs to happen next. A generated stage derives the dashboard label without duplicating the lifecycle state.
+- Identity verification and approval are assigned-researcher actions. The database locks the row and enforces consent and audit requirements before activation.
+
+## Source-backed demonstration workflows
+
+- Consent, identity verification, and activation are separate events. The accepted consent record points to an immutable document version.
+- Episode IDs identify diary entries. Batch IDs prevent retry duplicates without restricting how many episodes a patient can record on one date.
+- The workbook keeps raw answers and derived summaries separate. The database rechecks the researcher’s assigned active cohort before issuing the download.
